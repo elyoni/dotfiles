@@ -79,8 +79,12 @@ return {
             local local_browser = vim.g.mkdp_browser
             _G.MkdpOnOpen = function(url)
                 if remote then
+                    -- Copy the URL to the clipboard (OSC 52, set up in settings.lua),
+                    -- so it reaches your laptop's clipboard over SSH.
+                    local copied = pcall(vim.fn.setreg, '+', url)
                     vim.notify(
-                        "Markdown preview started: open " .. url .. " on your laptop (SSH tunnel needed)",
+                        "Markdown preview started: open " .. url .. " on your laptop (SSH tunnel needed)"
+                        .. (copied and " [URL copied]" or ""),
                         vim.log.levels.INFO)
                     return
                 end
@@ -97,6 +101,15 @@ return {
                 endfunction
             ]])
             vim.g.mkdp_browserfunc = 'MkdpOnOpen'
+            -- Custom dark theme (files in nvim/mkdp/). They replace the plugin's own CSS.
+            local css_dir = vim.fn.stdpath('config') .. '/mkdp/'
+            vim.g.mkdp_markdown_css = css_dir .. 'markdown-dark.css'
+            vim.g.mkdp_highlight_css = css_dir .. 'highlight-dark.css'
+            -- Show a single newline in the source as a line break in the preview
+            -- (plain Markdown joins those lines into one paragraph).
+            local preview_options = vim.g.mkdp_preview_options
+            preview_options.mkit = vim.tbl_extend('force', preview_options.mkit or {}, { breaks = true })
+            vim.g.mkdp_preview_options = preview_options
             vim.g.mkdp_auto_start = 0
             vim.g.mkdp_auto_close = 1
             -- Our browserfunc prints the URL, so the plugin's own echo is not needed

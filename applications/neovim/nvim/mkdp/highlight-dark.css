@@ -1,0 +1,16 @@
+/* Code highlight (highlight.js) in Tokyo Night colors.
+ * Used by: mkdp_highlight_css in lua/plugins/markdown_ascidoc.lua */
+.hljs { display: block; overflow-x: auto; padding: 0; color: #c0caf5; background: transparent; }
+.hljs-comment, .hljs-quote { color: #565f89; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag, .hljs-meta-keyword { color: #bb9af7; }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-meta-string { color: #9ece6a; }
+.hljs-number, .hljs-symbol, .hljs-bullet { color: #ff9e64; }
+.hljs-built_in, .hljs-type, .hljs-class .hljs-title, .hljs-title.class_ { color: #e0af68; }
+.hljs-title, .hljs-section, .hljs-title.function_ { color: #7aa2f7; }
+.hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable, .hljs-selector-id, .hljs-selector-class { color: #7dcfff; }
+.hljs-name, .hljs-tag { color: #f7768e; }
+.hljs-meta { color: #7982a9; }
+.hljs-deletion { color: #f7768e; }
+.hljs-link { color: #7aa2f7; text-decoration: underline; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: bold; }
