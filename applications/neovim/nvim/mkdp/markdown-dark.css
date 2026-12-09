@@ -525,10 +525,13 @@ html, body, #__next, main {
 /* Status badges. In Markdown write raw HTML, for example:
  *   <span class="st-progress">in progress</span>   <span class="st-open">open</span>
  *   <span class="st-done">done</span>   <span class="st-blocked">blocked</span>
+ * Also: st-test (amber, ready to test), st-external (purple, owned by another repo or team).
+ * Each badge has a small icon in front (see the end of this file).
  * Other names: st-queue (like open), st-todo (like open).
  * (CSS can not style plain text, so a class is needed.) */
 .markdown-body .st-open, .markdown-body .st-todo, .markdown-body .st-queue,
-.markdown-body .st-progress, .markdown-body .st-done, .markdown-body .st-blocked {
+.markdown-body .st-progress, .markdown-body .st-done, .markdown-body .st-blocked,
+.markdown-body .st-test, .markdown-body .st-external {
     display: inline-block;
     padding: 1px 8px;
     font-size: 0.78em;
@@ -554,3 +557,25 @@ html, body, #__next, main {
 .markdown-body .st-blocked {
     color: #ffd3d3; background: #5a2630; border-color: #c4485a;
 }
+.markdown-body .st-test {
+    color: #ffe6a8; background: #4a3a12; border-color: #c49a2c;
+}
+.markdown-body .st-external {
+    color: #e4d6ff; background: #3a2a5e; border-color: #7f5fc4;
+}
+
+/* Icons for the status badges (plain Unicode characters, no icon font needed) */
+.markdown-body .st-open::before, .markdown-body .st-todo::before, .markdown-body .st-queue::before,
+.markdown-body .st-progress::before, .markdown-body .st-done::before, .markdown-body .st-blocked::before,
+.markdown-body .st-test::before, .markdown-body .st-external::before {
+    margin-right: 0.45em;
+    font-weight: 700;
+}
+.markdown-body .st-open::before,
+.markdown-body .st-todo::before     { content: "○"; }
+.markdown-body .st-queue::before    { content: "⧖"; }
+.markdown-body .st-progress::before { content: "◐"; }
+.markdown-body .st-done::before     { content: "✓"; }
+.markdown-body .st-blocked::before  { content: "⊘"; }
+.markdown-body .st-test::before     { content: "◎"; }
+.markdown-body .st-external::before { content: "↗"; }
