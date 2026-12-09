@@ -357,16 +357,17 @@ html, body, #__next, main {
 * { scrollbar-color: #3b4261 #16161e; scrollbar-width: thin; }
 
 .markdown-body {
-    max-width: 880px;
+    /* wide page: tables and code use the full width, text lines stay short (see below) */
+    max-width: none;   /* use the whole browser width */
+    box-sizing: border-box;
+    overflow-x: auto;   /* fallback when a table is still wider than the page */
     margin: 0 auto;
-    padding: 40px 48px 80px;
+    padding: 32px 32px 80px;
     min-height: 100vh;
     background: #1a1b26;
     border: none;
-    border-left: 1px solid #292e42;
-    border-right: 1px solid #292e42;
     border-radius: 0;
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.35);
+    box-shadow: none;
     color: #c0caf5;
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
     font-size: 16px;
@@ -445,18 +446,23 @@ html, body, #__next, main {
     border-spacing: 0;
     border: 1px solid #3b4261;
     border-radius: 10px;
+    font-size: 0.92em;
+    line-height: 1.55;
 }
 .markdown-body table th {
     color: #7dcfff;
     background: #24283b;
     border: none;
     border-bottom: 1px solid #3b4261;
-    padding: 10px 16px;
+    padding: 10px 12px;
+    text-align: left;
+    white-space: nowrap;
 }
 .markdown-body table td {
     border: none;
     border-bottom: 1px solid #292e42;
-    padding: 9px 16px;
+    padding: 8px 12px;
+    vertical-align: top;
 }
 .markdown-body table tr { background: transparent; border: none; }
 .markdown-body table tr:nth-child(2n) { background: #1f2335; }
@@ -490,4 +496,61 @@ html, body, #__next, main {
 
 @media (max-width: 960px) {
     .markdown-body { padding: 24px 20px 60px; border-left: none; border-right: none; }
+}
+
+/* Keep prose readable on a wide page. Tables, code blocks and headings stay full width. */
+.markdown-body > p,
+.markdown-body > ul,
+.markdown-body > ol,
+.markdown-body > blockquote { max-width: 110ch; }
+
+/* The plugin wraps the page in #page-ctn with max-width: 900px (its page.css).
+ * Remove that limit, so the preview uses the whole screen. */
+#page-ctn { max-width: none; margin: 0; }
+#page-header {
+    color: #7982a9;
+    background: #16161e;
+    border: none;
+    border-bottom: 1px solid #292e42;
+    border-radius: 0;
+}
+
+/* Vertical dividers between table columns */
+.markdown-body table th:not(:last-child),
+.markdown-body table td:not(:last-child) {
+    border-right: 1px solid #292e42;
+}
+.markdown-body table th:not(:last-child) { border-right-color: #3b4261; }
+
+/* Status badges. In Markdown write raw HTML, for example:
+ *   <span class="st-progress">in progress</span>   <span class="st-open">open</span>
+ *   <span class="st-done">done</span>   <span class="st-blocked">blocked</span>
+ * Other names: st-queue (like open), st-todo (like open).
+ * (CSS can not style plain text, so a class is needed.) */
+.markdown-body .st-open, .markdown-body .st-todo, .markdown-body .st-queue,
+.markdown-body .st-progress, .markdown-body .st-done, .markdown-body .st-blocked {
+    display: inline-block;
+    padding: 1px 8px;
+    font-size: 0.78em;
+    font-weight: 600;
+    font-style: normal;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border: 1px solid;
+    border-radius: 4px;
+}
+.markdown-body .st-open, .markdown-body .st-todo, .markdown-body .st-queue {
+    color: #d5d8e4; background: #343a4e; border-color: #5b6385;
+}
+.markdown-body .st-progress {
+    color: #d6e4ff; background: #1f3a73; border-color: #3f6fd1;
+}
+.markdown-body .st-done {
+    color: #d3e86a; background: #2a4220; border-color: #587c2b;
+}
+.markdown-body .st-blocked {
+    color: #ffd3d3; background: #5a2630; border-color: #c4485a;
 }
