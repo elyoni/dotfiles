@@ -526,7 +526,7 @@ html, body, #__next, main {
  *   <span class="st-progress">in progress</span>   <span class="st-open">open</span>
  *   <span class="st-done">done</span>   <span class="st-blocked">blocked</span>
  * Also: st-test (amber, ready to test), st-external (purple, owned by another repo or team).
- * Each badge has a small icon in front (see the end of this file).
+ * Each badge has a small icon in front (SVG, see the end of this file).
  * Other names: st-queue (like open), st-todo (like open).
  * (CSS can not style plain text, so a class is needed.) */
 .markdown-body .st-open, .markdown-body .st-todo, .markdown-body .st-queue,
@@ -564,18 +564,23 @@ html, body, #__next, main {
     color: #e4d6ff; background: #3a2a5e; border-color: #7f5fc4;
 }
 
-/* Icons for the status badges (plain Unicode characters, no icon font needed) */
-.markdown-body .st-open::before, .markdown-body .st-todo::before, .markdown-body .st-queue::before,
-.markdown-body .st-progress::before, .markdown-body .st-done::before, .markdown-body .st-blocked::before,
-.markdown-body .st-test::before, .markdown-body .st-external::before {
-    margin-right: 0.45em;
-    font-weight: 700;
+/* Icons for the status badges: SVG outline icons (like Lucide), drawn with a CSS mask,
+ * so they use the badge text color. No icon font and no network needed. */
+.markdown-body :is(.st-open,.st-todo,.st-queue,.st-progress,.st-done,.st-blocked,.st-test,.st-external)::before {
+    content: "";
+    display: inline-block;
+    width: 1.05em;
+    height: 1.05em;
+    margin-right: 0.4em;
+    vertical-align: -0.2em;
+    background-color: currentColor;
+    -webkit-mask: var(--st-icon) center / contain no-repeat;
+    mask: var(--st-icon) center / contain no-repeat;
 }
-.markdown-body .st-open::before,
-.markdown-body .st-todo::before     { content: "○"; }
-.markdown-body .st-queue::before    { content: "⧖"; }
-.markdown-body .st-progress::before { content: "◐"; }
-.markdown-body .st-done::before     { content: "✓"; }
-.markdown-body .st-blocked::before  { content: "⊘"; }
-.markdown-body .st-test::before     { content: "◎"; }
-.markdown-body .st-external::before { content: "↗"; }
+.markdown-body .st-open, .markdown-body .st-todo { --st-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3C/svg%3E"); }
+.markdown-body .st-queue { --st-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.markdown-body .st-progress { --st-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 3a9 9 0 0 1 0 18z' fill='black'/%3E%3C/svg%3E"); }
+.markdown-body .st-test { --st-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2v7.5a2 2 0 0 1-.2.9L4.7 20.5a1 1 0 0 0 .9 1.5h12.8a1 1 0 0 0 .9-1.5L14.2 10.4A2 2 0 0 1 14 9.5V2'/%3E%3Cpath d='M8.5 2h7'/%3E%3C/svg%3E"); }
+.markdown-body .st-done { --st-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l3 3 5-6'/%3E%3C/svg%3E"); }
+.markdown-body .st-blocked { --st-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M5.6 5.6l12.8 12.8'/%3E%3C/svg%3E"); }
+.markdown-body .st-external { --st-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17L17 7'/%3E%3Cpath d='M8 7h9v9'/%3E%3C/svg%3E"); }
