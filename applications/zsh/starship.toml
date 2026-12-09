@@ -2,7 +2,8 @@
 format = """
 $username\
 $hostname\
-$directory\
+${custom.location}\
+${custom.nogit}\
 $git_branch\
 $git_status\
 $nodejs\
@@ -21,6 +22,28 @@ error_symbol = "[✗](bold red)"
 [directory]
 truncation_length = 3
 truncate_to_repo = true
+
+# Inside a git repo the location is "<project>:<where>[/subdir]":
+#   core:🏠        main checkout (project root)
+#   core:v12.6     linked git worktree (its folder name)
+[custom.location]
+when = 'git rev-parse --is-inside-work-tree >/dev/null 2>&1'
+command = '''
+gd=$(git rev-parse --path-format=absolute --git-dir)
+cd=$(git rev-parse --path-format=absolute --git-common-dir)
+proj=$(basename "$(dirname "$cd")")
+if [ "$gd" = "$cd" ]; then where="🏠"; else where=$(basename "$(git rev-parse --show-toplevel)"); fi
+sub=$(git rev-parse --show-prefix)
+echo "$proj:$where${sub:+/${sub%/}}"
+'''
+format = "[$output]($style) "
+style = "bold cyan"
+
+# Outside git, fall back to the normal directory module.
+[custom.nogit]
+when = '! git rev-parse --is-inside-work-tree >/dev/null 2>&1'
+command = "starship module directory"
+format = "$output "
 
 [git_branch]
 format = "on [$symbol$branch]($style) "
