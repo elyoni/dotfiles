@@ -26,4 +26,7 @@ done
 export ZSH_WORK_CONFIGS="${HOME}/.work_dotfiles/zsh"
 _load_zsh_configs "${ZSH_WORK_CONFIGS}"
 
+# Machine-specific settings, not in git (for example MKDP_REMOTE=1 on the server)
+[[ -f "${HOME}/.zshrc.local" ]] && source "${HOME}/.zshrc.local"
+
 _zshrc_report  # profiling.zsh: zprof summary + load time
