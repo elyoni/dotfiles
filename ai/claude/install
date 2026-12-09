@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+DIR=$(dirname "${BASH_SOURCE[0]}")
+DIR=$(cd -P "${DIR}" && pwd)
+
+STATUSLINE_SCRIPT="${DIR}/statusline.sh"
+
+# Docs: https://code.claude.com/docs/en/setup
+function install() # Install Claude Code (native installer)
+{
+    if ! command -v curl >/dev/null; then
+        sudo apt-get update
+        sudo apt-get install -y curl
+    fi
+    curl -fsSL https://claude.ai/install.sh | bash
+}
+
+function update() # Update Claude Code to the latest version
+{
+    claude update
+}
+
+# Usage: statusline <path to a profile settings.json>
+# Example: statusline ~/.claude-work/settings.json
+function statusline() # Set the status line in a profile settings.json
+{
+    local settings="$1"
+
+    if [ -z "$settings" ]; then
+        echo "Usage: $0 statusline <path-to-settings.json>" >&2
+        return 1
+    fi
+    if ! command -v jq >/dev/null; then
+        echo "jq is required (sudo apt-get install -y jq)" >&2
+        return 1
+    fi
+
+    # Create a new file if needed, refuse to touch a file that is not valid JSON.
+    if [ ! -f "$settings" ]; then
+        mkdir -p "$(dirname "$settings")"
+        echo '{}' > "$settings"
+    elif ! jq empty "$settings" 2>/dev/null; then
+        echo "Not valid JSON: $settings" >&2
+        return 1
+    fi
+
+    # Edit through the real path, so a symlinked settings file stays a symlink.
+    settings=$(readlink -f "$settings")
+    local tmp
+    tmp=$(mktemp "${settings}.XXXXXX") || return 1
+    if jq --arg cmd "$STATUSLINE_SCRIPT" \
+        '.statusLine = {type: "command", command: $cmd}' "$settings" > "$tmp"; then
+        cp -p "$settings" "${settings}.bak"
+        mv "$tmp" "$settings"
+        echo "Updated statusLine in $settings (backup: ${settings}.bak)"
+    else
+        rm -f "$tmp"
+        return 1
+    fi
+}
+
+function verify() # Check that Claude Code is installed
+{
+    if [ -x "$(command -v claude)" ]; then
+        echo "Claude Code is installed: $(claude --version)"
+        return 0
+    else
+        echo "Claude Code is not installed"
+        return 1
+    fi
+}
+
+function help() # Show this help
+{
+    cat <<USAGE
+Usage: $(basename "$0") <command> [args]
+
+Commands:
+  install                    Install Claude Code (native installer)
+  update                     Update Claude Code to the latest version
+  statusline <settings.json> Set the status line in a profile settings file
+                             Example: statusline ~/.claude-work/settings.json
+  verify                     Check that Claude Code is installed
+  help, -h, --help           Show this help
+USAGE
+}
+
+case "${1:-}" in
+    "" | -h | --help | help) help ;;
+    *) "$@" ;;
+esac
