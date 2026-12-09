@@ -1,10 +1,50 @@
+-- Remote mode: each Neovim takes the first free port in this range, so several
+-- Neovims can preview at the same time. The SSH tunnel needs one LocalForward
+-- line per port (see ~/.work_dotfiles/apps/ssh/ypc-tunnel/ssh_config.snippet).
+local MKDP_PORT_FIRST, MKDP_PORT_LAST = 8765, 8774
+
+local function port_is_free(port)
+    local uv = vim.uv or vim.loop
+    local tcp = uv.new_tcp()
+    -- libuv reports "address in use" at listen, not at bind, so call both.
+    local ok = tcp:bind('127.0.0.1', port) == 0 and tcp:listen(1, function() end) == 0
+    tcp:close()
+    return ok
+end
+
+local function pick_free_port()
+    for port = MKDP_PORT_FIRST, MKDP_PORT_LAST do
+        if port_is_free(port) then
+            return tostring(port)
+        end
+    end
+    vim.notify(
+        ("Markdown preview: no free port in %d-%d"):format(MKDP_PORT_FIRST, MKDP_PORT_LAST),
+        vim.log.levels.ERROR)
+    return tostring(MKDP_PORT_FIRST)
+end
+
+local function is_remote()
+    return vim.env.MKDP_REMOTE or vim.env.SSH_CONNECTION or vim.env.SSH_TTY
+end
+
+local function start_preview()
+    -- Pick the port again right before the start. Another Neovim may have
+    -- taken the one we chose when the plugin loaded.
+    -- (If our own server already runs, the plugin reuses it and ignores the port.)
+    if is_remote() then
+        vim.g.mkdp_port = pick_free_port()
+    end
+    vim.cmd("MarkdownPreview")
+end
+
 return {
     {
         "iamcco/markdown-preview.nvim",
         cmd = { "MarkdownPreviewToggle", "MarkdownPreview", "MarkdownPreviewStop" },
         ft = { "markdown" },
         keys = {
-            { "<leader>mp", "<cmd>MarkdownPreview<CR>", mode = "n" },
+            { "<leader>mp", start_preview, mode = "n" },
         },
         build = "cd app && npm install",
         config = function()
@@ -22,14 +62,15 @@ return {
                 end
             end
             -- On a remote server (SSH session): do not open a browser there.
-            -- Use a fixed port, so the SSH tunnel (LocalForward) always works.
-            -- The server stays bound to 127.0.0.1, so only the tunnel can reach it.
+            -- Use a port from a small fixed range, so the SSH tunnel (LocalForward)
+            -- can cover it. The server stays bound to 127.0.0.1, so only the tunnel
+            -- can reach it.
             -- MKDP_REMOTE is set in ~/.zshrc.local on the server. SSH_* alone is not
             -- enough: a multiplexer service (herdr) does not have them in its panes.
-            local remote = vim.env.MKDP_REMOTE or vim.env.SSH_CONNECTION or vim.env.SSH_TTY
+            local remote = is_remote()
             if remote then
                 vim.g.mkdp_browser = 'echo'
-                vim.g.mkdp_port = '8765'
+                vim.g.mkdp_port = pick_free_port()
                 vim.g.mkdp_open_to_the_world = 0
                 vim.g.mkdp_host = '127.0.0.1'
             end
