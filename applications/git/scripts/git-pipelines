@@ -57,13 +57,33 @@ host_path=$(echo "$remote_url" | sed -E 's#^(ssh://)?git@([^:/]+)(:[0-9]+)?[:/](
 # --- Build final URL ---
 url="${host_path}/-/pipelines?page=1&scope=all&ref=${BRANCH}"
 
-# --- Output or open URL ---
-if [ -n "$SSH_CONNECTION" ]; then
-  echo "You are on a remote device. The pipelines URL is: $url"
-  if command -v xclip >/dev/null; then
-    echo "$url" | xclip -selection clipboard
-    echo "   URL copied to clipboard."
+# --- Detect a remote session ---
+# A herdr pane is a child of the herdr server (a systemd service), not of sshd,
+# so SSH_CONNECTION is empty there. When a client attaches over SSH, herdr runs
+# "herdr --session <name> remote-client-bridge" for that session: look for it.
+_is_remote() {
+  [ -n "$SSH_CONNECTION" ] || [ -n "$SSH_TTY" ] && return 0
+  if [ -n "$HERDR_SESSION" ]; then
+    pgrep -u "$(id -u)" -f -- "--session ${HERDR_SESSION} remote-client-bridge" >/dev/null 2>&1 && return 0
   fi
+  return 1
+}
+
+# --- Copy text to the clipboard ---
+# xclip needs a display. Without one, send OSC 52 to the terminal, which
+# passes it to the clipboard of the machine you connect from.
+_copy() {
+  if [ -n "$DISPLAY" ] && command -v xclip >/dev/null; then
+    printf '%s' "$1" | xclip -selection clipboard
+  else
+    { printf '\033]52;c;%s\007' "$(printf '%s' "$1" | base64 -w0)" > /dev/tty; } 2>/dev/null
+  fi
+}
+
+# --- Output or open URL ---
+if _is_remote; then
+  echo "You are on a remote device. The pipelines URL is: $url"
+  _copy "$url" && echo "   URL copied to clipboard."
 else
   if command -v xdg-open >/dev/null; then
     xdg-open "$url" >/dev/null 2>&1
