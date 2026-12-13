@@ -24,8 +24,21 @@ local function pick_free_port()
     return tostring(MKDP_PORT_FIRST)
 end
 
+-- Remote = this Neovim runs on a server and you read the preview on another machine.
+-- The environment variable is not enough: a Neovim started by a long-running parent
+-- (herdr, an editor spawned by Claude Code) keeps an old environment without it.
+-- So also read ~/.zshrc.local (exists only on the server, not in git).
+local function zshrc_local_says_remote()
+    local f = io.open(vim.fn.expand('~/.zshrc.local'), 'r')
+    if not f then return false end
+    local text = f:read('*a')
+    f:close()
+    return text:match('\n?%s*export%s+MKDP_REMOTE=1') ~= nil
+end
+
 local function is_remote()
-    return vim.env.MKDP_REMOTE or vim.env.SSH_CONNECTION or vim.env.SSH_TTY
+    return (vim.env.MKDP_REMOTE or vim.env.SSH_CONNECTION or vim.env.SSH_TTY
+        or zshrc_local_says_remote()) and true or false
 end
 
 local function start_preview()
