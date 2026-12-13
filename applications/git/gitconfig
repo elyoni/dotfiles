@@ -24,11 +24,11 @@
     lg = !git-lg
     delete = !git-delete
     ph = push
-    cpb = !"f() { git branch | grep -e '^*' |  sed 's/^* //' | tr -d '\n' | xclip -sel clip ; }; f"
+    cpb = !"f() { git branch | grep -e '^*' |  sed 's/^* //' | tr -d '\n' | git-clip ; }; f"
     copy-branch = cpb
-    cps = !"f() { git rev-parse --short HEAD | tr -d '\n' | xclip -sel clip ; }; f"
+    cps = !"f() { git rev-parse --short HEAD | tr -d '\n' | git-clip ; }; f"
     copy-sha = cps
-    cpr = !"f() { git remote -v | awk '{print $2}' | head -1 | xclip -sel clip ; }; f"
+    cpr = !"f() { git remote -v | awk '{print $2}' | head -1 | git-clip ; }; f"
     copy-remote = cpr
     brl = "!f() { \
       repo_root=$(git rev-parse --show-toplevel 2>/dev/null); \

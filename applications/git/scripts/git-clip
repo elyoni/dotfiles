@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+# Copy stdin to the clipboard.
+# Usage: echo text | git-clip    (or: git clip)
+#
+# xclip needs a display. Without one (SSH, or a herdr pane on a server),
+# send OSC 52 to the terminal, which passes it to the clipboard of the
+# machine you connect from.
+
+text=$(cat)
+
+if [ -n "$DISPLAY" ] && command -v xclip >/dev/null; then
+  printf '%s' "$text" | xclip -selection clipboard
+else
+  { printf '\033]52;c;%s\007' "$(printf '%s' "$text" | base64 -w0)" > /dev/tty; } 2>/dev/null
+fi
