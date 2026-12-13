@@ -30,7 +30,7 @@ next_workspace = "alt+shift+n"
 previous_workspace = "alt+shift+p"
 
 new_tab = "alt+t"
-close_tab = "alt+shift+c"
+close_tab = "prefix+x"
 next_tab = "alt+l"
 previous_tab = "alt+h"
 rename_tab = "alt+shift+t"
@@ -59,6 +59,12 @@ width = "60%"
 height = "40%"
 
 [ui]
+# Phone-friendly layout
+sidebar_start_collapsed = true      # start with the sidebar closed (prefix+b opens it)
+sidebar_collapsed_mode = "compact"  # "compact" = thin strip, "hidden" = no sidebar at all
+mobile_width_threshold = 80         # single-column mobile layout at <= 80 columns (default 64)
+hide_tab_bar_when_single_tab = true # save a row when there is only one tab
+pane_scrollbars = false             # save a column per pane
 show_agent_labels_on_pane_borders = true
 status_indicators = "symbols"
 # Leave outer terminal title alone so i3 scratchpad title-matching still works.
