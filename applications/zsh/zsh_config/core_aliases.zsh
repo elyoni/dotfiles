@@ -16,7 +16,15 @@ command -v fdfind > /dev/null && alias fd="fdfind"
 
 
 #alias clp='xclip -sel clip'
-alias clp='xclip -selection clipboard -in -f'
+# Copy stdin to clipboard and pass it through.
+# Use xclip when a display exists, else OSC 52 (works over SSH / without X).
+clp() {
+  if [[ -n "$DISPLAY" ]]; then
+    xclip -selection clipboard -in -f
+  else
+    "${HOME}/.dotfiles/scripts/osc52-copy.sh"
+  fi
+}
 alias pwdcp='pwd | xclip -sel clip'
 
 # AppImage desktop entry creator
