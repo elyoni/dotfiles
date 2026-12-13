@@ -127,6 +127,27 @@ return {
             vim.g.mkdp_auto_close = 1
             -- Our browserfunc prints the URL, so the plugin's own echo is not needed
             vim.g.mkdp_echo_preview_url = 0
+            -- Show when the file was last saved, in the browser tab title.
+            -- The plugin reads g:mkdp_page_title again on each refresh, so we set it
+            -- from the current buffer's file time when we enter it and after a save.
+            local function set_title_with_save_time(args)
+                local mtime = vim.fn.getftime(vim.api.nvim_buf_get_name(args.buf))
+                local saved = mtime > 0 and (' · saved ' .. os.date('%d %b %H:%M', mtime)) or ' · not saved'
+                vim.g.mkdp_page_title = '「${name}」' .. saved
+            end
+            local title_group = vim.api.nvim_create_augroup('MkdpSaveTimeTitle', { clear = true })
+            vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost' }, {
+                group = title_group,
+                pattern = { '*.md', '*.markdown' },
+                callback = function(args)
+                    set_title_with_save_time(args)
+                    -- Refresh now, so the new time shows without moving the cursor.
+                    if args.event == 'BufWritePost' then
+                        pcall(vim.fn['mkdp#rpc#preview_refresh'])
+                    end
+                end,
+            })
+            set_title_with_save_time({ buf = vim.api.nvim_get_current_buf() })
             -- Optional: enable plugin debug log (set before opening a markdown buffer / running command)
             -- vim.env.NVIM_MKDP_LOG_FILE = vim.fn.expand("~") .. "/mkdp-log.log"
             -- vim.env.NVIM_MKDP_LOG_LEVEL = "debug"
